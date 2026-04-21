@@ -1,47 +1,128 @@
-# OSPA — Prosopographical Data Collection System
+# OSPA — Prosopographical Data Collection & Network Analysis System
 
-A Flask + React + Neo4j platform for biographical data collection, duplicate detection, and social-network analysis of historical figures.
+A digital humanities platform for the collection, curation, and network analysis of prosopographical data — the study of groups of historical figures through their shared attributes, relationships, and biographical traces.
 
-Distributed as a ready-to-run Docker image. **Source code is not public.**
+Built on Flask + React + Neo4j, distributed as a ready-to-run Docker image. **Source code is not public.**
 
 ---
 
 ## Table of Contents
 
+- [What is Prosopography?](#what-is-prosopography)
+- [Why OSPA?](#why-ospa)
+- [Research Applications](#research-applications)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Quick Start](#quick-start)
 - [First-Time Setup: Create the Admin User](#first-time-setup-create-the-admin-user)
 - [Using the System](#using-the-system)
-  - [Login](#login)
-  - [Dashboard](#dashboard)
-  - [Persons](#persons)
-  - [Writers](#writers)
-  - [Duplicates](#duplicates)
-  - [Analytics](#analytics)
-  - [R Analytics](#r-analytics)
-  - [Compare](#compare)
-  - [Admin Panel](#admin-panel)
 - [Data Backup](#data-backup)
 - [Upgrading](#upgrading)
 - [Troubleshooting](#troubleshooting)
+- [Citation](#citation)
 - [Acknowledgement](#acknowledgement)
 - [License](#license)
 - [Contact](#contact)
 
 ---
 
+## What is Prosopography?
+
+**Prosopography** is the historical investigation of the common characteristics of a group of people whose individual biographies may be largely untraceable. Rather than studying a few well-documented figures, prosopographers reconstruct collective portraits of classes, professions, institutions, or scholarly networks by systematically gathering scattered biographical fragments — names mentioned in letters, chronicles, registers, dictionaries, manuscripts — and connecting them.
+
+In the digital age, prosopography intersects directly with **social network analysis**, **graph databases**, and **computational history**. A single biographical mention is a tiny data point. Thousands of them, properly linked, reveal the hidden architecture of an intellectual tradition, a diaspora, a court, a scientific community, or a literary circle.
+
+OSPA is designed for this scale.
+
+---
+
+## Why OSPA?
+
+Most historians working with prosopographical sources end up with:
+- Excel spreadsheets that lose relational structure
+- Word documents with free-text notes
+- Personal databases that can't be shared, queried, or visualized
+- Duplicate entries across sources with no systematic way to resolve them
+
+OSPA provides:
+
+- **A graph-native data model** — persons, writers, mentions, and sources are all first-class entities in a Neo4j graph, preserving every relationship
+- **Source-level provenance** — every biographical claim is traceable back to the exact writer, source file, and page number
+- **Fuzzy + semantic duplicate detection** — uses both Levenshtein string similarity and BERT multilingual embeddings to surface potential duplicates across variant spellings and transliterations
+- **Interactive network visualization** — 2D and 3D force-directed graphs that let researchers explore the social topology of their corpus
+- **R-powered analytics** — centrality, community detection, modularity, and other SNA measures baked in
+- **Collaborative curation** — multi-user with role-based access and full activity tracking
+- **Exportable** — every view and dataset can be exported as CSV, Excel, JSON, or a full Neo4j dump for further analysis in Gephi, Cytoscape, or custom pipelines
+
+---
+
+## Research Applications
+
+OSPA is suited to a wide range of digital humanities inquiries:
+
+### Intellectual History & History of Science
+- Reconstruct teacher–student chains across centuries
+- Map the diffusion of ideas, books, or manuscripts through scholarly networks
+- Identify hubs, brokers, and peripheral figures in knowledge communities
+
+### Literary Studies
+- Trace citation and reference networks across literary corpora (diwans, tezkires, biographical dictionaries)
+- Analyze patronage relationships between poets and patrons
+- Map geographic and chronological distribution of literary production
+
+### Religious & Hagiographic Studies
+- Build networks of transmitters (isnad analysis in Islamic hadith studies, spiritual genealogies in Sufi tariqas, apostolic succession in Christian traditions)
+- Detect regional schools and doctrinal lineages
+
+### Migration & Diaspora Studies
+- Track movement of individuals and communities through biographical mentions
+- Reconstruct exile networks, diplomatic circles, merchant diasporas
+
+### Institutional History
+- Map personnel flows through courts, universities, monasteries, academies
+- Identify career trajectories and institutional affiliations over time
+
+### Comparative Biography
+- Cluster individuals by shared attributes (birthplace, occupation, period)
+- Compare subgroups quantitatively (e.g., 16th-century Ottoman scholars vs. 17th-century ones)
+
+### Methodological Research
+- Evaluate different name-matching and record-linkage algorithms on historical corpora
+- Study data quality and completeness patterns in historical sources
+
+---
+
 ## Features
 
-- **Biography collection** — upload, parse, and annotate biographical sources
-- **Person / Writer entities** — track who wrote about whom, with full provenance
-- **Duplicate detection** — fuzzy matching + BERT embeddings to find and merge duplicate persons
-- **Network analysis** — interactive 2D/3D force-directed graphs of relationships
-- **Analytics dashboard** — completion stats, upload activity, word clouds, Sankey diagrams
-- **R-powered analytics** — advanced statistical analysis via embedded R runtime
-- **Admin panel** — user management, role assignments, backup/restore, work tracking
-- **Multi-user** — role-based access control (admin, editor, viewer)
-- **Export** — CSV, Excel, JSON, full Neo4j dump
+- **Biography collection** — upload biographical sources (Excel, plain text), parse entries, annotate with structured fields
+- **Person & Writer entities** — distinguish authors (writers) from subjects (persons), with full bidirectional mention graph
+- **Source provenance** — every mention records source file, page, and original paragraph context
+- **Duplicate detection & resolution**
+  - Levenshtein-based fuzzy name matching with configurable thresholds
+  - BERT multilingual sentence embeddings for semantic similarity
+  - Side-by-side merge interface with manual override
+  - Split tool for records that conflate multiple individuals
+- **Network visualization**
+  - 2D force-directed graph (react-force-graph-2d)
+  - 3D interactive graph (react-force-graph-3d)
+  - Configurable node/edge filters
+- **Analytics dashboard**
+  - Completion statistics (which biographical fields are filled for which subgroups)
+  - Sankey diagrams (flows between writers, persons, sources)
+  - Word clouds over biographical text
+  - Timeline of mentions and uploads
+- **R-powered network analytics**
+  - Degree, betweenness, closeness, eigenvector, PageRank centrality
+  - Louvain and Leiden community detection
+  - Density, modularity, diameter, average path length
+  - PDF report export
+- **Admin panel**
+  - User management with role-based access (admin / editor / viewer)
+  - Automatic and manual backup/restore of Neo4j database
+  - Per-user work tracking and activity audit log
+  - System-wide priority recalculation
+- **Export** — CSV, Excel, JSON, full Neo4j `.dump`
+- **Multilingual** — interface works with Turkish, Arabic, Persian, English source material; BERT embeddings are multilingual
 
 ---
 
@@ -71,7 +152,7 @@ cp .env.example .env
 ```
 
 Open `.env` and set:
-- `NEO4J_PASSWORD` → a strong password for the Neo4j database
+- `NEO4J_PASSWORD` → a strong password for the Neo4j database (≥ 8 characters)
 - `FLASK_SECRET_KEY` → a random 32+ character string
 
 Generate a good secret key:
@@ -93,7 +174,7 @@ curl http://localhost:5001/api/health
 # → {"status": "ok"}
 ```
 
-Open **http://localhost:5001** in your browser. You'll see the login page, but no users exist yet — continue below.
+Open **http://localhost:5001** in your browser.
 
 ---
 
@@ -116,188 +197,165 @@ Once created, log in at **http://localhost:5001** with those credentials.
 ## Using the System
 
 ### Login
-
 Visit **http://localhost:5001**. Enter the admin credentials you created above.
 
-### Dashboard
-
-The home page (`/`) shows:
+### Dashboard (`/`)
 - Total counts: writers, persons, mentions, uploaded files
 - Completion status breakdown (incomplete, in-progress, complete)
 - Recent upload activity
 
-### Persons
+### Persons (`/persons`)
+Browse, search, and edit biographical subjects. Each person card shows normalized name, aliases, dates, places, occupations, all mentions with source/page, priority score, and completion status.
 
-**`/persons`** — browse, search, and edit biographical subjects.
-
-Each person card shows:
-- Normalized name and aliases
-- Birth/death dates, places, occupations
-- All biographical mentions (which writer mentioned them, in which source, on which page)
-- Priority score (auto-calculated based on completeness and mention count)
-- Completion status
-
-**Person detail page** actions:
+**Person detail actions:**
 - **Edit** fields inline
-- **Split** — if a person record actually represents two different people, split it
-- **Merge** — merge with another person record
-- **Context preview** — see the original biographical paragraph
+- **Split** — if a person record actually represents two different historical figures
+- **Merge** — unify with another person record
+- **Context preview** — jump to the original biographical paragraph in the source
 
-### Writers
+### Writers (`/writers`)
+The authors/sources of biographical texts. Each writer has a biographical profile plus a network of all persons they mentioned, with source and page metadata.
 
-**`/writers`** — the authors/sources of biographical texts.
-
-Each writer has:
-- Name, date range, affiliation
-- All persons they mentioned (with source file and page)
-- Network of co-mentioned persons
-
-### Duplicates
-
-**`/duplicates`** — detect and merge duplicate person records.
-
+### Duplicates (`/duplicates`)
 Three detection modes:
-- **Fuzzy matching** — name similarity via Levenshtein distance
-- **BERT embeddings** — semantic similarity of biographical paragraphs
-- **Manual selection** — pick candidates yourself
+- **Fuzzy matching** — name similarity via Levenshtein distance with configurable threshold
+- **BERT embeddings** — semantic similarity of biographical paragraphs using multilingual transformer
+- **Manual selection**
 
-Each duplicate pair shows both records side-by-side with a **Merge** / **Keep separate** / **Split** action.
+Each candidate pair shows both records side-by-side with **Merge** / **Keep separate** / **Split** actions.
 
-### Analytics
-
-**`/analytics`** — interactive visualizations:
-
-- **2D / 3D force-directed network graph** — zoom, pan, click nodes to see details
-- **Sankey diagram** — flow of mentions from writers → persons → sources
+### Analytics (`/analytics`)
+- **2D / 3D force-directed network graph** — zoom, pan, click nodes
+- **Sankey diagram** — flow of mentions across entity types
 - **Word cloud** — most common terms in biographical texts
 - **Timeline** — mentions and activity over time
-- **Completion heatmap** — which fields are most/least filled
+- **Completion heatmap** — field-level data density
 
-### R Analytics
-
-**`/r-analytics`** — advanced statistics powered by R:
-
-- Centrality measures (degree, betweenness, closeness, PageRank)
+### R Analytics (`/r-analytics`)
+Advanced statistical analysis powered by an embedded R runtime:
+- Centrality measures (degree, betweenness, closeness, eigenvector, PageRank)
 - Community detection (Louvain, Leiden)
-- Network density, modularity, diameter
-- Exportable report (PDF)
+- Network density, modularity, diameter, average path length
+- Exportable PDF report
 
-### Compare
+### Compare (`/compare`)
+Side-by-side comparison of any two persons or writers, with difference highlighting.
 
-**`/compare`** — side-by-side comparison of any two persons or writers.
+### Admin Panel (`/admin`)
+Only visible to users with `admin` role.
 
-### Admin Panel
+**User Management**
+- Create user (username, password, role: admin / editor / viewer)
+- List users with role, last login, active status
+- Reset password (generates random 10-char password, shown once)
+- Delete user, change role
 
-**`/admin`** — only visible to users with `admin` role.
+**Backup & Restore**
+- Create backup → `.dump` file in `./backups/`
+- List, download, and restore backups from the UI
+- Restore replaces the current database
 
-Sections:
+**Work Tracking**
+- Activity log — every edit, merge, split with user and timestamp
+- Per-user statistics — edit counts, time spent
+- Recalculate priorities — re-run priority scoring after bulk imports
 
-#### User Management
-- **Create user** — username, password, role (admin / editor / viewer)
-- **List users** — see all users with role, last login, active status
-- **Reset password** — generates a random 10-character password, shown once
-- **Delete user**
-- **Change role**
-
-#### Backup & Restore
-- **Create backup** — dumps entire Neo4j database to a file in `./backups/`
-- **List backups** — see all saved backups with timestamp and size
-- **Restore backup** — replaces current database with selected backup
-- **Download backup** — save `.dump` file to your computer
-
-#### Work Tracking
-- **Activity log** — every person edit, merge, split by user and time
-- **Work stats** — per-user edit counts, time spent
-- **Recalculate priorities** — re-run the priority score algorithm over all persons (use after bulk imports)
-
-#### System Info
-- Neo4j version and status
-- Index status (Person, Writer, Mention, User indexes)
-- Current session count
+**System Info**
+- Neo4j version and health
+- Index status
+- Active session count
 
 ---
 
 ## Data Backup
 
-Your data lives in two places:
+Your data lives in three locations:
 
 | What | Where |
 |---|---|
 | Neo4j database | Docker volume `neo4j_data` |
 | Uploaded source files | `./data/` (bind-mounted) |
-| Backups (`.dump` files) | `./backups/` (bind-mounted) |
+| Backup `.dump` files | `./backups/` (bind-mounted) |
 
-### Automatic backup strategy
+### From the UI
+Admin Panel → **Backup & Restore** → **Create backup**. The file appears in `./backups/`.
 
-Create backups from the Admin Panel → **Backup & Restore** → **Create backup**. The `.dump` file appears in `./backups/`.
-
-### Manual backup (command line)
-
+### From the command line
 ```bash
 docker compose exec db neo4j-admin database dump neo4j --to-path=/data
 docker cp $(docker compose ps -q db):/data/neo4j.dump ./backups/manual-$(date +%Y%m%d).dump
 ```
 
-### Restore from backup
-
+### Restore
 Use the Admin Panel → **Backup & Restore** → select file → **Restore**.
 
 ---
 
 ## Upgrading
 
-To pull the latest version:
-
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
-Your data persists across upgrades (stored in the `neo4j_data` volume and `./data/` directory).
-
-**Tip:** create a backup before upgrading.
+Data persists across upgrades. **Always create a backup before upgrading.**
 
 ---
 
 ## Troubleshooting
 
 ### Login page shows but won't accept my credentials
-
-Did you create the admin user? See [First-Time Setup](#first-time-setup-create-the-admin-user).
+You haven't created the admin user yet — see [First-Time Setup](#first-time-setup-create-the-admin-user).
 
 ### "platform mismatch" error on Apple Silicon
-
-The compose file sets `platform: linux/amd64`. If you removed it, put it back — the image is amd64-only.
+The compose file sets `platform: linux/amd64`. If you removed it, put it back — the image is amd64-only (runs under Rosetta emulation).
 
 ### Neo4j won't start
-
 ```bash
 docker compose logs db
 ```
-
 Common causes:
-- `NEO4J_PASSWORD` is missing from `.env` or too short (must be ≥ 8 chars)
+- `NEO4J_PASSWORD` missing or too short (< 8 characters)
 - Port 7474 or 7687 already in use — change ports in `docker-compose.yml`
 - Corrupted volume: `docker compose down -v` (⚠️ destroys data)
 
-### Web container healthy but page is blank / white screen
+### Web container healthy but page is blank
+Hard-refresh to bypass the asset cache: `Cmd+Shift+R` (Mac) or `Ctrl+Shift+R` (Linux/Windows).
 
-Hard-refresh your browser (`Cmd+Shift+R` on Mac, `Ctrl+Shift+R` on Linux/Windows) to bypass the asset cache.
-
-### How do I see live logs?
-
+### Live logs
 ```bash
 docker compose logs -f web
 docker compose logs -f db
 ```
 
-### Reset everything and start from scratch
-
+### Reset everything
 ```bash
 docker compose down -v   # ⚠️ deletes all data
 rm -rf data backups
 docker compose up -d
 docker compose exec web python scripts/create_admin.py
+```
+
+---
+
+## Citation
+
+If you use OSPA in academic work, please cite:
+
+### APA
+> İlter, M. (2026). *OSPA: Prosopographical Data Collection & Network Analysis System* (Version 1.0.1) [Computer software]. Izmir Institute of Technology. https://github.com/iytedbb/ospa-prosopographical-network-docker
+
+### BibTeX
+```bibtex
+@software{ilter2026ospa,
+  author       = {İlter, Mustafa},
+  title        = {{OSPA}: Prosopographical Data Collection \& Network Analysis System},
+  year         = {2026},
+  version      = {1.0.1},
+  institution  = {Izmir Institute of Technology},
+  url          = {https://github.com/iytedbb/ospa-prosopographical-network-docker},
+  note         = {Supported by TÜBİTAK Grant No. 323K372}
+}
 ```
 
 ---
@@ -312,11 +370,12 @@ This study was supported by the Scientific and Technological Research Council of
 
 The Docker image (`iytedbb/ospa-biography`) is provided free of charge for academic and non-commercial research use. The source code is **not public**.
 
-For commercial use or custom deployments, contact the maintainer.
+For commercial use or custom deployments, please contact the maintainer.
 
 ---
 
 ## Contact
 
+- **Maintainer:** Mustafa İlter, Izmir Institute of Technology
 - **Docker Hub:** https://hub.docker.com/r/iytedbb/ospa-biography
 - **Issues:** open an issue in this repository for bug reports or installation help
